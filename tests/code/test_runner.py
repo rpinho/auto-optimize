@@ -2101,9 +2101,19 @@ def small_fixes(suite, base):
 	search = make_search(os.path.join(base, 'seedcheck-fixed'), runs=1,
 		confirm_runs=1)
 	fixed = autoopt.iteration_dir(search, 0)
+	counter = os.path.join(fixed, 'calls')
 	with open(os.path.join(fixed, 'bench.py'), 'w') as out:
-		out.write(FIXED_INPUT_BENCH.format(counter=os.path.join(fixed,
-			'calls')))
+		out.write(FIXED_INPUT_BENCH.format(counter=counter))
+	for flag, count, minimum in (('--repeats', '1', 2), ('--others', '0', 1)):
+		before = open(counter).read() if os.path.exists(counter) else None
+		done = subprocess.run([sys.executable, seeding, fixed, flag, count],
+			capture_output=True, text=True)
+		after = open(counter).read() if os.path.exists(counter) else None
+		suite.check('{} {} refuses before running the benchmark'.format(flag,
+			count), done.returncode == 3 and before == after and
+			'{} must be at least {}'.format(flag, minimum) in done.stderr,
+			'{} -> {} calls, exit {}\n{}{}'.format(before, after,
+				done.returncode, done.stdout, done.stderr))
 	for flags, code in ((['--repeats', '3', '--others', '1'], 1),
 		(['--repeats', '2', '--others', '5'], 0)):
 		done = subprocess.run([sys.executable, seeding, fixed] + flags,

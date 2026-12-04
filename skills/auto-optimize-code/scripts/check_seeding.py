@@ -167,15 +167,20 @@ def main(argv=None):
 	parser.add_argument('--seed', type=int, help='the seed to repeat '
 		'(default: the search\'s first seed)')
 	parser.add_argument('--repeats', type=int, default=2,
-		help='runs on the repeated seed (default: %(default)s)')
+		help='runs on the repeated seed, at least 2 (default: %(default)s)')
 	parser.add_argument('--others', type=int, default=2,
-		help='runs on further seeds (default: %(default)s)')
+		help='runs on further seeds, at least 1 (default: %(default)s)')
 	parser.add_argument('--scan-only', action='store_true',
 		help='read the source and stop, running nothing')
 	parser.add_argument('--keep', action='store_true',
 		help='keep the runs/seedcheck-* directories')
 
 	args = parser.parse_args(argv)
+	if not args.scan_only:
+		if args.repeats < 2:
+			parser.error('--repeats must be at least 2')
+		if args.others < 1:
+			parser.error('--others must be at least 1')
 
 	iteration = os.path.abspath(os.path.expanduser(args.iteration))
 
